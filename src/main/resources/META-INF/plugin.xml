@@ -5,11 +5,22 @@
     <vendor>kingseast</vendor>
 
     <depends>com.intellij.modules.platform</depends>
+    <depends>com.intellij.modules.java</depends>
+    <depends>org.jetbrains.plugins.yaml</depends>
 
     <resource-bundle>messages.MyBundle</resource-bundle>
 
     <extensions defaultExtensionNs="com.intellij">
         <toolWindow factoryClass="com.github.kingseast.myideaplugin.toolWindow.MyToolWindowFactory" id="MyToolWindow"/>
         <postStartupActivity implementation="com.github.kingseast.myideaplugin.startup.MyProjectActivity" />
+        
+        <!-- Line marker provider for Java test methods to YAML files -->
+        <codeInsight.lineMarkerProvider 
+            language="JAVA" 
+            implementationClass="com.github.kingseast.myideaplugin.navigation.TestToYamlLineMarkerProvider"/>
+        
+        <!-- Goto related provider for YAML files to Java test methods -->
+        <gotoRelatedProvider 
+            implementation="com.github.kingseast.myideaplugin.navigation.YamlToTestGotoRelatedProvider"/>
     </extensions>
 </idea-plugin>

@@ -1,0 +1,43 @@
+# 查询用户测试配置
+# 此文件对应 Java 测试方法: com.nio.dd.naf.otdbff.cases.api.UserApiTest.testGetUser()
+
+testCase:
+  name: "查询用户信息"
+  description: "测试根据用户ID查询用户详细信息"
+  tags:
+    - api
+    - user
+    - query
+
+setup:
+  # 前置准备：创建一个测试用户
+  createUser:
+    userId: "test-user-002"
+    username: "querytest"
+    email: "query@example.com"
+
+request:
+  url: "/api/v1/users/${userId}"
+  method: GET
+  headers:
+    Authorization: "Bearer ${AUTH_TOKEN}"
+
+expectedResponse:
+  status: 200
+  body:
+    success: true
+    data:
+      userId: "test-user-002"
+      username: "querytest"
+      email: "query@example.com"
+      profile:
+        firstName: "${ANY}"
+        lastName: "${ANY}"
+      status: "active"
+      createdAt: "${TIMESTAMP}"
+
+validation:
+  - field: "data.userId"
+    equals: "test-user-002"
+  - field: "data.status"
+    in: ["active", "inactive", "pending"]

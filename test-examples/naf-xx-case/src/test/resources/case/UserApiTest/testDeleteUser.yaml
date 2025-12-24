@@ -1,0 +1,76 @@
+# 删除用户测试配置
+# 此文件对应 Java 测试方法: com.nio.dd.naf.otdbff.cases.api.UserApiTest.testDeleteUser()
+
+testCase:
+  name: "删除用户"
+  description: "测试删除用户账号"
+  tags:
+    - api
+    - user
+    - delete
+
+setup:
+  # 前置准备：创建一个待删除的测试用户
+  createUser:
+    userId: "test-user-delete"
+    username: "deletetest"
+
+request:
+  url: "/api/v1/users/${userId}"
+  method: DELETE
+  headers:
+    Authorization: "Bearer ${AUTH_TOKEN}"
+
+expectedResponse:
+  status: 200
+  body:
+    success: true
+    message: "用户删除成功"
+    data:
+      userId: "test-user-delete"
+      deletedAt: "${TIMESTAMP}"
+
+teardown:
+  # 后置清理：验证用户已被删除
+  verifyUserDeleted:
+    userId: "test-user-delete"
+    expectedStatus: 404
+
+# 删除用户测试配置
+# 此文件对应 Java 测试方法: com.nio.dd.naf.otdbff.cases.api.UserApiTest.testDeleteUser()
+
+testCase:
+  name: "删除用户"
+  description: "测试删除用户账号"
+  tags:
+    - api
+    - user
+    - delete
+
+setup:
+  # 前置准备：创建一个待删除的测试用户
+  createUser:
+    userId: "test-user-delete"
+    username: "deletetest"
+
+request:
+  url: "/api/v1/users/${userId}"
+  method: DELETE
+  headers:
+    Authorization: "Bearer ${AUTH_TOKEN}"
+
+expectedResponse:
+  status: 200
+  body:
+    success: true
+    message: "用户删除成功"
+    data:
+      userId: "test-user-delete"
+      deletedAt: "${TIMESTAMP}"
+
+teardown:
+  # 后置清理：验证用户已被删除
+  verifyUserDeleted:
+    userId: "test-user-delete"
+    expectedStatus: 404
+

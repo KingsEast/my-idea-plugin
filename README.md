@@ -27,6 +27,66 @@ To keep everything working, do not remove `<!-- ... -->` sections.
 
 ## Installation
 
+### For Development and Testing
+
+**Quick Start (5 minutes):**
+
+See the [Quick Start Guide](QUICK_START.md) for a fast setup.
+
+**Run Plugin in Development Mode:**
+
+```bash
+./run-plugin.sh  # macOS/Linux
+run-plugin.bat   # Windows
+```
+
+This will start a sandboxed IntelliJ IDEA instance with the plugin pre-installed.
+
+**Build and Install Manually:**
+
+```bash
+./gradlew buildPlugin
+# Plugin ZIP will be in build/distributions/
+```
+
+Then install via `Settings > Plugins > ⚙️ > Install plugin from disk...`
+
+For detailed instructions and troubleshooting, see:
+- 📖 [Verification Guide](VERIFICATION_GUIDE.md) - Complete installation and validation guide
+- 📁 [Test Examples](test-examples/README.md) - Sample files for testing navigation features
+
+### For End Users
+
+- Using the IDE built-in plugin system:
+
+  <kbd>Settings/Preferences</kbd> > <kbd>Plugins</kbd> > <kbd>Marketplace</kbd> > <kbd>Search for "my-idea-plugin"</kbd> >
+  <kbd>Install</kbd>
+
+- Using JetBrains Marketplace:
+
+  Go to [JetBrains Marketplace](https://plugins.jetbrains.com/plugin/MARKETPLACE_ID) and install it by clicking the <kbd>Install to ...</kbd> button in case your IDE is running.
+
+  You can also download the [latest release](https://plugins.jetbrains.com/plugin/MARKETPLACE_ID/versions) from JetBrains Marketplace and install it manually using
+  <kbd>Settings/Preferences</kbd> > <kbd>Plugins</kbd> > <kbd>⚙️</kbd> > <kbd>Install plugin from disk...</kbd>
+
+- Manually:
+
+  Download the [latest release](https://github.com/KingsEast/my-idea-plugin/releases/latest) and install it manually using
+  <kbd>Settings/Preferences</kbd> > <kbd>Plugins</kbd> > <kbd>⚙️</kbd> > <kbd>Install plugin from disk...</kbd>
+
+
+---
+Plugin based on the [IntelliJ Platform Plugin Template][template].
+
+[template]: https://github.com/JetBrains/intellij-platform-plugin-template
+[docs:plugin-description]: https://plugins.jetbrains.com/docs/intellij/plugin-user-experience.html#plugin-description-and-presentation
+
+For detailed instructions and troubleshooting, see:
+- 📖 [Verification Guide](VERIFICATION_GUIDE.md) - Complete installation and validation guide
+- 📁 [Test Examples](test-examples/README.md) - Sample files for testing navigation features
+
+### For End Users
+
 - Using the IDE built-in plugin system:
 
   <kbd>Settings/Preferences</kbd> > <kbd>Plugins</kbd> > <kbd>Marketplace</kbd> > <kbd>Search for "my-idea-plugin"</kbd> >

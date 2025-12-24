@@ -1,0 +1,92 @@
+# 创建用户测试配置
+# 此文件对应 Java 测试方法: com.nio.dd.naf.otdbff.cases.api.UserApiTest.testCreateUser()
+
+testCase:
+  name: "创建用户"
+  description: "测试创建新用户的 API 接口"
+  tags:
+    - api
+    - user
+    - create
+
+request:
+  url: "/api/v1/users"
+  method: POST
+  headers:
+    Content-Type: "application/json"
+    Authorization: "Bearer ${AUTH_TOKEN}"
+  body:
+    username: "testuser001"
+    email: "testuser001@example.com"
+    password: "SecurePass123!"
+    profile:
+      firstName: "Test"
+      lastName: "User"
+      age: 25
+
+expectedResponse:
+  status: 201
+  headers:
+    Content-Type: "application/json"
+  body:
+    success: true
+    message: "用户创建成功"
+    data:
+      userId: "${DYNAMIC}"
+      username: "testuser001"
+      email: "testuser001@example.com"
+      createdAt: "${TIMESTAMP}"
+
+validation:
+  - field: "data.userId"
+    type: "string"
+    notEmpty: true
+  - field: "data.createdAt"
+    type: "string"
+    format: "ISO8601"
+# 创建用户测试配置
+# 此文件对应 Java 测试方法: com.nio.dd.naf.otdbff.cases.api.UserApiTest.testCreateUser()
+
+testCase:
+  name: "创建用户"
+  description: "测试创建新用户的 API 接口"
+  tags:
+    - api
+    - user
+    - create
+
+request:
+  url: "/api/v1/users"
+  method: POST
+  headers:
+    Content-Type: "application/json"
+    Authorization: "Bearer ${AUTH_TOKEN}"
+  body:
+    username: "testuser001"
+    email: "testuser001@example.com"
+    password: "SecurePass123!"
+    profile:
+      firstName: "Test"
+      lastName: "User"
+      age: 25
+
+expectedResponse:
+  status: 201
+  headers:
+    Content-Type: "application/json"
+  body:
+    success: true
+    message: "用户创建成功"
+    data:
+      userId: "${DYNAMIC}"
+      username: "testuser001"
+      email: "testuser001@example.com"
+      createdAt: "${TIMESTAMP}"
+
+validation:
+  - field: "data.userId"
+    type: "string"
+    notEmpty: true
+  - field: "data.createdAt"
+    type: "string"
+    format: "ISO8601"

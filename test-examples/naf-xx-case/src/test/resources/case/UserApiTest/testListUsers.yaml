@@ -1,0 +1,60 @@
+# 用户列表查询测试配置
+# 此文件对应 Java 测试方法: com.nio.dd.naf.otdbff.cases.api.UserApiTest.testListUsers()
+
+testCase:
+  name: "查询用户列表"
+  description: "测试分页查询用户列表功能"
+  tags:
+    - api
+    - user
+    - list
+    - pagination
+
+setup:
+  # 前置准备：创建多个测试用户
+  createUsers:
+    - userId: "list-user-001"
+      username: "listuser001"
+    - userId: "list-user-002"
+      username: "listuser002"
+    - userId: "list-user-003"
+      username: "listuser003"
+
+request:
+  url: "/api/v1/users"
+  method: GET
+  headers:
+    Authorization: "Bearer ${AUTH_TOKEN}"
+  queryParams:
+    page: 1
+    pageSize: 10
+    sortBy: "createdAt"
+    sortOrder: "desc"
+    status: "active"
+
+expectedResponse:
+  status: 200
+  body:
+    success: true
+    data:
+      users:
+        - userId: "${ANY}"
+          username: "${ANY}"
+          email: "${ANY}"
+          status: "active"
+      pagination:
+        currentPage: 1
+        pageSize: 10
+        totalPages: "${NUMBER}"
+        totalItems: "${NUMBER}"
+
+validation:
+  - field: "data.users"
+    type: "array"
+    minLength: 1
+  - field: "data.pagination.totalItems"
+    type: "number"
+    min: 0
+  - field: "data.users[0].userId"
+    type: "string"
+    notEmpty: true

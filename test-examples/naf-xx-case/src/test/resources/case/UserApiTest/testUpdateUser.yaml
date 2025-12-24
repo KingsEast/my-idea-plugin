@@ -1,0 +1,43 @@
+# 更新用户测试配置
+# 此文件对应 Java 测试方法: com.nio.dd.naf.otdbff.cases.api.UserApiTest.testUpdateUser()
+
+testCase:
+  name: "更新用户信息"
+  description: "测试更新现有用户的信息"
+  tags:
+    - api
+    - user
+    - update
+
+setup:
+  # 前置准备：创建一个测试用户
+  createUser:
+    userId: "test-user-001"
+    username: "updatetest"
+
+request:
+  url: "/api/v1/users/${userId}"
+  method: PUT
+  headers:
+    Content-Type: "application/json"
+    Authorization: "Bearer ${AUTH_TOKEN}"
+  body:
+    email: "updated@example.com"
+    profile:
+      firstName: "Updated"
+      lastName: "Name"
+      age: 30
+
+expectedResponse:
+  status: 200
+  body:
+    success: true
+    message: "用户信息更新成功"
+    data:
+      userId: "test-user-001"
+      email: "updated@example.com"
+      profile:
+        firstName: "Updated"
+        lastName: "Name"
+        age: 30
+      updatedAt: "${TIMESTAMP}"
