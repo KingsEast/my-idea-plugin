@@ -12,15 +12,15 @@ object PathMappingConfig {
 
     /**
      * Source directory for Java test classes relative to module root.
-     * Example: naf-xx-case/src/main/java
+     * Example: naf-otdbff-case/src/main/java
      */
-    const val JAVA_SOURCE_DIR = "naf-xx-case/src/main/java"
+    const val JAVA_SOURCE_DIR = "src/main/java"
 
     /**
      * Root directory for YAML configuration files relative to module root.
-     * Example: naf-xx-case/src/test/resources/case
+     * Example: naf-otdbff-case/src/test/resources/case
      */
-    const val YAML_ROOT_DIR = "naf-xx-case/src/test/resources/case"
+    const val YAML_ROOT_DIR = "src/test/resources/case"
 
     /**
      * File extension for YAML configuration files.

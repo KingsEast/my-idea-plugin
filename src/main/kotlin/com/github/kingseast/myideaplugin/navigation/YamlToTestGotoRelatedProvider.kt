@@ -3,10 +3,8 @@ package com.github.kingseast.myideaplugin.navigation
 import com.intellij.navigation.GotoRelatedItem
 import com.intellij.navigation.GotoRelatedProvider
 import com.intellij.openapi.diagnostic.Logger
-import com.intellij.openapi.ui.Messages
 import com.intellij.openapi.vfs.LocalFileSystem
 import com.intellij.psi.*
-import com.intellij.psi.search.GlobalSearchScope
 import java.nio.file.Paths
 
 /**
@@ -87,7 +85,8 @@ class YamlToTestGotoRelatedProvider : GotoRelatedProvider() {
         return method.annotations.any { annotation ->
             val qualifiedName = annotation.qualifiedName
             qualifiedName == "org.junit.Test" ||  // JUnit 4
-            qualifiedName == "org.junit.jupiter.api.Test"  // JUnit 5
+            qualifiedName == "org.junit.jupiter.api.Test" ||  // JUnit 5
+            qualifiedName == "org.testng.annotations.Test"  // TestNG
         }
     }
 }

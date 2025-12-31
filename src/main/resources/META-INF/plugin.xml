@@ -19,6 +19,11 @@
             language="JAVA" 
             implementationClass="com.github.kingseast.myideaplugin.navigation.TestToYamlLineMarkerProvider"/>
         
+        <!-- Line marker provider for YAML files to Java test methods -->
+        <codeInsight.lineMarkerProvider
+                implementationClass="com.github.kingseast.myideaplugin.navigation.YamlToTestLineMarkerProvider"
+                language="yaml"/>
+        
         <!-- Goto related provider for YAML files to Java test methods -->
         <gotoRelatedProvider 
             implementation="com.github.kingseast.myideaplugin.navigation.YamlToTestGotoRelatedProvider"/>

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <!-- 已有YAML文件的图标 - 蓝色箭头 -->
+  <path fill="#4CAF50" d="M8 1L1 8l7 7 1.41-1.41L3.83 8l4.58-4.59z"/>
+  <rect x="10" y="4" width="2" height="8" fill="#4CAF50"/>
+  <rect x="13" y="4" width="2" height="8" fill="#4CAF50"/>
+</svg>

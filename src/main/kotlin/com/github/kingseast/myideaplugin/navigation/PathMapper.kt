@@ -1,6 +1,5 @@
 package com.github.kingseast.myideaplugin.navigation
 
-import com.intellij.openapi.diagnostic.Logger
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.PsiClass
@@ -11,7 +10,6 @@ import java.nio.file.Paths
  * Utility class for bidirectional path mapping between Java test methods and YAML configuration files.
  */
 object PathMapper {
-    private val LOG = Logger.getInstance(PathMapper::class.java)
 
     /**
      * Result of path mapping from Java to YAML.
@@ -43,39 +41,54 @@ object PathMapper {
             val containingClass = psiMethod.containingClass ?: return null
             val qualifiedName = containingClass.qualifiedName ?: return null
             
-            // Validate package path follows the convention
-            if (!qualifiedName.startsWith(PathMappingConfig.PACKAGE_PREFIX)) {
-                LOG.debug("Package path does not match convention: $qualifiedName")
-                return null
-            }
-
-            // Extract module path after the fixed prefix
-            val modulePath = qualifiedName
-                .removePrefix(PathMappingConfig.PACKAGE_PREFIX)
-                .removePrefix(".")
-                .replace(".", "/")
-
             val className = containingClass.name ?: return null
             val methodName = psiMethod.name
+            
+            // Extract module path after the PACKAGE_PREFIX
+            var modulePath = ""
+            if (qualifiedName.startsWith(PathMappingConfig.PACKAGE_PREFIX)) {
+                val pathAfterPrefix = qualifiedName.substring(PathMappingConfig.PACKAGE_PREFIX.length)
+                val normalizedPath = if (pathAfterPrefix.startsWith(".")) pathAfterPrefix.substring(1) else pathAfterPrefix
+                val segments = normalizedPath.split(".")
+                if (segments.size > 1) {
+                    modulePath = segments.dropLast(1).joinToString("/")
+                }
+            } else {
+                // For classes not matching the PACKAGE_PREFIX
+                val packageName = qualifiedName.substringBeforeLast(".")
+                if (packageName.isNotEmpty()) {
+                    modulePath = packageName.replace(".", "/")
+                }
+            }
+
+            // Get the module name from the file path
+            val javaFile = containingClass.containingFile
+            val virtualFile = javaFile.virtualFile
+            val projectBasePath = project.basePath ?: return null
+            
+            val moduleName = virtualFile?.let {
+                val relativePath = it.path.substring(projectBasePath.length + 1)
+                relativePath.split("/")?.firstOrNull() ?: ""
+            } ?: ""
 
             // Construct YAML file path
-            // Format: {project-root}/{YAML_ROOT_DIR}/{modulePath}/{ClassName}/{MethodName}.yaml
             val yamlRelativePath = if (modulePath.isEmpty()) {
-                "${PathMappingConfig.YAML_ROOT_DIR}/$className/$methodName${PathMappingConfig.YAML_FILE_EXTENSION}"
+                "$moduleName/${PathMappingConfig.YAML_ROOT_DIR}/$className/$methodName${PathMappingConfig.YAML_FILE_EXTENSION}"
             } else {
-                "${PathMappingConfig.YAML_ROOT_DIR}/$modulePath/$className/$methodName${PathMappingConfig.YAML_FILE_EXTENSION}"
+                "$moduleName/${PathMappingConfig.YAML_ROOT_DIR}/$modulePath/$className/$methodName${PathMappingConfig.YAML_FILE_EXTENSION}"
             }
 
             // Check if file exists
-            val projectBasePath = project.basePath ?: return null
             val yamlFile = Paths.get(projectBasePath, yamlRelativePath).toFile()
             
             return JavaToYamlResult(
                 yamlPath = yamlRelativePath,
                 fileExists = yamlFile.exists()
             )
+        } catch (e: com.intellij.openapi.progress.ProcessCanceledException) {
+            // Rethrow control-flow exceptions
+            throw e
         } catch (e: Exception) {
-            LOG.error("Error mapping Java to YAML", e)
             return null
         }
     }
@@ -92,15 +105,43 @@ object PathMapper {
             val filePath = virtualFile.path
             
             // Validate the YAML path follows the convention
-            // Expected format: */src/test/resources/case/{module}/{ClassName}/{MethodName}.yaml
-            val caseIndex = filePath.indexOf("/src/test/resources/case/")
-            if (caseIndex == -1) {
-                LOG.debug("YAML path does not match convention: $filePath")
-                return null
+            val caseIndex = when {
+                filePath.contains("/src/test/resources/case/") -> filePath.indexOf("/src/test/resources/case/")
+                filePath.contains("/case/") -> filePath.indexOf("/case/")
+                else -> -1
+            }
+            
+            if (caseIndex == -1) return null
+
+            // Get the module name from the file path
+            var moduleName = ""
+            
+            // Try to find the src directory in the path
+            val srcIndex = filePath.indexOf("/src/")
+            if (srcIndex > 0) {
+                val pathBeforeSrc = filePath.substring(0, srcIndex)
+                moduleName = pathBeforeSrc.split("/")?.lastOrNull() ?: ""
+            } else if (filePath.contains("/case/")) {
+                // Fallback: Find the directory before /case/
+                val caseIndex = filePath.indexOf("/case/")
+                val pathBeforeCase = filePath.substring(0, caseIndex)
+                moduleName = pathBeforeCase.split("/")?.lastOrNull() ?: ""
+            }
+            
+            // If we still don't have a module name, try to extract it from the project path
+            if (moduleName.isBlank() && filePath.contains("-case/")) {
+                val caseModuleIndex = filePath.indexOf("-case/")
+                moduleName = filePath.substring(0, caseModuleIndex + 5).split("/")?.lastOrNull() ?: ""
             }
 
             // Extract path after "case/"
-            val relativePath = filePath.substring(caseIndex + "/src/test/resources/case/".length)
+            val relativePath = when {
+                filePath.contains("/src/test/resources/case/") -> 
+                    filePath.substring(caseIndex + "/src/test/resources/case/".length)
+                filePath.contains("/case/") -> 
+                    filePath.substring(caseIndex + "/case/".length)
+                else -> ""
+            }
             
             // Remove file extension
             val pathWithoutExtension = when {
@@ -112,31 +153,23 @@ object PathMapper {
             }
 
             // Split path to extract components
-            // Format: {module}/{ClassName}/{MethodName}
             val pathParts = pathWithoutExtension.split("/")
-            if (pathParts.size < 2) {
-                LOG.debug("Invalid YAML path structure: $pathWithoutExtension")
-                return null
-            }
+            if (pathParts.size < 2) return null
 
             // Last part is method name, second to last is class name, rest is module path
             val methodName = pathParts.last()
             val className = pathParts[pathParts.size - 2]
             val modulePath = pathParts.dropLast(2).joinToString("/")
 
-            // Construct package name
+            // Construct package name using the configured prefix
             val packageName = if (modulePath.isEmpty()) {
                 PathMappingConfig.PACKAGE_PREFIX
             } else {
                 "${PathMappingConfig.PACKAGE_PREFIX}.${modulePath.replace("/", ".")}"
             }
 
-            // Construct Java file path
-            val javaFilePath = if (modulePath.isEmpty()) {
-                "${PathMappingConfig.JAVA_SOURCE_DIR}/${PathMappingConfig.PACKAGE_PREFIX.replace(".", "/")}/$className.java"
-            } else {
-                "${PathMappingConfig.JAVA_SOURCE_DIR}/${PathMappingConfig.PACKAGE_PREFIX.replace(".", "/")}/$modulePath/$className.java"
-            }
+            // Construct Java file path with module name
+            val javaFilePath = "$moduleName/${PathMappingConfig.JAVA_SOURCE_DIR}/${packageName.replace(".", "/")}/$className.java"
 
             return YamlToJavaResult(
                 packageName = packageName,
@@ -144,18 +177,20 @@ object PathMapper {
                 methodName = methodName,
                 javaFilePath = javaFilePath
             )
+        } catch (e: com.intellij.openapi.progress.ProcessCanceledException) {
+            // Rethrow control-flow exceptions
+            throw e
         } catch (e: Exception) {
-            LOG.error("Error mapping YAML to Java", e)
             return null
         }
     }
 
     /**
-     * Checks if a Java class follows the expected path convention.
+     * Checks if a Java class is a valid test class.
+     * Any non-null qualified name is considered valid.
      */
     fun isValidTestClass(psiClass: PsiClass): Boolean {
-        val qualifiedName = psiClass.qualifiedName ?: return false
-        return qualifiedName.startsWith(PathMappingConfig.PACKAGE_PREFIX)
+        return psiClass.qualifiedName != null
     }
 
     /**
@@ -163,7 +198,7 @@ object PathMapper {
      */
     fun isValidYamlConfigFile(virtualFile: VirtualFile): Boolean {
         val filePath = virtualFile.path
-        return filePath.contains("/src/test/resources/case/") &&
+        return (filePath.contains("/src/test/resources/case/") || filePath.contains("/case/") || filePath.startsWith("case/")) &&
                (filePath.endsWith(PathMappingConfig.YAML_FILE_EXTENSION) || 
                 filePath.endsWith(PathMappingConfig.YML_FILE_EXTENSION))
     }
